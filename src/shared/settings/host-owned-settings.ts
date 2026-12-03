@@ -44,7 +44,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   nestWorkspaces: true,
   refreshLocalBaseRefOnWorktreeCreate: false,
   localBaseRefSuggestionDismissed: false,
-  codexShareHistoryAcrossAccounts: true,
+  codexShareHistoryAcrossAccounts: false,
   deleteChatHistoryWithWorkspace: false,
   deleteOrcaChatsWithWorkspace: false,
   deleteAgentTranscriptsWithWorkspace: false,

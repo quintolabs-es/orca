@@ -28,7 +28,6 @@ import {
   requestSystemMediaAccess
 } from '../browser/site-settings/permissions/browser-media-access'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
-import { hasWorkingUpdateAgents } from '../updater/lifecycle/update-agent-activity'
 import type { RuntimeWorktreeLifecycleEvent } from '../runtime/workspaces/lifecycle/worktree-lifecycle-event'
 import type {
   PreQuitCleanupFailureMode,
@@ -41,8 +40,6 @@ import {
   scheduleWorktreeBaseDirectoryWatcherSync,
   setWorktreeBaseDirectoryWatcherSyncContext
 } from '../ipc/worktrees/creation/worktree-base-directory-watcher'
-import { startLazyFolderRepoGitUpgradeWatch } from '../ipc/worktrees/listing/lazy-folder-repo-git-upgrade'
-import { scheduleMainWindowAutoUpdaterSetup } from '../updater/lifecycle/main-window-updater'
 import { registerRuntimeWindowLifecycle } from './runtime-window-lifecycle'
 import { registerDroppedPathPreparation } from './file-drop/dropped-path-preparation-ipc'
 import { isPluginFramePermissionRequest } from './security/host-frame-permission-policy'
@@ -56,7 +53,7 @@ let activeTccPromptHandlerToken: number | null = null
 export async function attachMainWindowServices(
   mainWindow: BrowserWindow,
   store: Store,
-  nativeSettings: NativeSettingsProjection,
+  _nativeSettings: NativeSettingsProjection,
   runtime: OrcaRuntimeService,
   getSelectedCodexHomePath?: GetSelectedCodexHomePath,
   prepareClaudeAuth?: (
@@ -96,8 +93,6 @@ export async function attachMainWindowServices(
     )
   })
   scheduleWorktreeBaseDirectoryWatcherSync(store, mainWindow)
-  // Folder projects have no watcher target; poll for external git init so they upgrade without restart (#11477).
-  startLazyFolderRepoGitUpgradeWatch(store, mainWindow)
   registerWorkspaceCleanupHandlers(store, () => runtime.getExistingOrchestrationDb(), runtime)
   registerPtyHandlers(
     mainWindow,
@@ -178,10 +173,6 @@ export async function attachMainWindowServices(
     return getAgentSessionAttachmentStore()
   })
   registerTccPromptNoticeHandlers(mainWindow)
-  scheduleMainWindowAutoUpdaterSetup(mainWindow, nativeSettings, {
-    ...options,
-    hasWorkingAgents: () => hasWorkingUpdateAgents(runtime.getAgentStatusSnapshotFn?.() ?? [])
-  })
   registerRuntimeWindowLifecycle(mainWindow, runtime)
 
   installPluginDesktopFrameServices(mainWindow, store)

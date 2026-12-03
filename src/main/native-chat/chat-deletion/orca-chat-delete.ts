@@ -1,7 +1,7 @@
 // The user's Delete chat: stop the chat, then one locked store commit forgets every session of its
 // /clear lineage and writes its tombstone. From then on nothing opens, sends to, lists or adopts it;
 // its journal rows page out in the background. Workers it started, memory, items, connector threads
-// and the agent's own transcript stay.
+// and unrelated conversations stay.
 import type { AgentSessionRecord } from '../../../shared/agent-session/lifecycle/agent-session-record'
 import { isOrcaSessionId } from '../../../shared/agent-session/identity/orca-session-address'
 import { isBotGroupMemberSession } from '../../../shared/bots/bot-group'
@@ -28,6 +28,12 @@ import { codexPooledRunFromRecord } from '../../codex/app-server/shared-servers/
 import { sharedCodexServerPool } from '../../codex/app-server/shared-servers/codex-shared-server-pool'
 import { holdClosedStructuredAgentSessionSends } from '../agent-session-wire/delivery/structured-agent-session-queued-pause'
 import { unsettledQueuedMessages } from '../agent-session-wire/delivery/structured-agent-session-queued-stop'
+import { deleteOwnedProviderConversations } from './delete-owned-provider-conversations'
+import { clearProviderChatDeletePlan } from './provider-chat-delete-plan'
+import {
+  lockProviderConversations,
+  sameProviderConversation
+} from '../../runtime/agent-session/ownership/provider-deletion-lock'
 
 type ChatHost = NonNullable<ReturnType<typeof getStructuredAgentSessionHost>>
 
@@ -97,20 +103,61 @@ function commitChatDeletion(
     if (ownsOpenDispatch(host, current)) {
       return 'worker'
     }
-    const forgotten = await host.deps.store
-      .forgetChat({ chatId, sessionIds, conversations: chatConversations(current) })
-      .catch((error: unknown) => {
-        console.warn('[chat-delete] the chat store refused the delete', error)
-        return false
-      })
-    if (!forgotten) {
+    const handles = current.flatMap((record) =>
+      record.providerHandleChain.map((link) => link.handle)
+    )
+    const release = lockProviderConversations(handles)
+    if (!release) {
       return 'refused'
     }
-    // Lists, usage-limit stops and phones read the status feed, which would keep the rows.
-    host.mutations.removeStatus(
-      records.map(({ sessionId, provider }) => ({ sessionId, agent: provider }))
-    )
-    return 'forgotten'
+    try {
+      if (host.deps.store.listHeldSessionIds().some(host.deps.store.isSessionUnreadable)) {
+        return 'refused'
+      }
+      const currentIds = new Set(sessionIds)
+      const others = host.deps.store
+        .listRecords()
+        .filter((record) => !currentIds.has(record.sessionId))
+      if (
+        others.some((record) =>
+          record.providerHandleChain.some((link) =>
+            handles.some((handle) => sameProviderConversation(handle, link.handle))
+          )
+        )
+      ) {
+        return 'refused'
+      }
+      const removed = await deleteOwnedProviderConversations(
+        chatId,
+        chatConversations(current),
+        chatConversations(others)
+      ).catch((error: unknown) => {
+        console.warn('[chat-delete] provider history removal failed', error)
+        return false
+      })
+      if (!removed) {
+        return 'refused'
+      }
+      const forgotten = await host.deps.store
+        .forgetChat({ chatId, sessionIds, conversations: chatConversations(current) })
+        .catch((error: unknown) => {
+          console.warn('[chat-delete] the chat store refused the delete', error)
+          return false
+        })
+      if (!forgotten) {
+        return 'refused'
+      }
+      await clearProviderChatDeletePlan(chatId).catch((error: unknown) => {
+        console.warn('[chat-delete] could not clear provider deletion plan', error)
+      })
+      // Lists, usage-limit stops and phones read the status feed, which would keep the rows.
+      host.mutations.removeStatus(
+        records.map(({ sessionId, provider }) => ({ sessionId, agent: provider }))
+      )
+      return 'forgotten'
+    } finally {
+      release()
+    }
   })
 }
 

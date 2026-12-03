@@ -47,7 +47,6 @@ const SidebarHeader = React.memo(function SidebarHeader({
   // Subscribe this memoized header to locale changes before using translate().
   useTranslation()
   const sidebarBody = useAppStore((s) => s.sidebarBody ?? 'workspaces')
-  const groupBy = useAppStore((s) => s.groupBy)
   const setSidebarBody = useAppStore((s) => s.setSidebarBody)
   const updateSettings = useAppStore((s) => s.updateSettings)
   const agentsViewActive = sidebarBody === 'agents'
@@ -71,9 +70,7 @@ const SidebarHeader = React.memo(function SidebarHeader({
   const inboxShowing = activityInbox && agentsViewActive
   const sidebarTitle = inboxShowing
     ? t('appRail.activity', 'Activity')
-    : groupBy === 'repo'
-      ? t('dashboard.sidebar.projects', 'Projects')
-      : t('dashboard.sidebar.workspaces', 'Workspaces')
+    : t('dashboard.sidebar.workspaces', 'Workspaces')
   const activityLabel = t(
     agentsViewActive ? 'dashboard.sidebar.closeActivity' : 'dashboard.sidebar.openActivity',
     agentsViewActive ? 'Turn off activity view' : 'View activity'
@@ -94,10 +91,9 @@ const SidebarHeader = React.memo(function SidebarHeader({
   return (
     <SidebarSectionHeader
       title={sidebarTitle}
-      sectionId={inboxShowing ? 'activity' : groupBy === 'repo' ? 'projects' : 'workspaces'}
+      sectionId={inboxShowing ? 'activity' : 'workspaces'}
       reorderable={collapsible}
       fold={fold}
-      tourTarget={groupBy === 'repo' && !inboxShowing ? 'projects-collapse-all' : undefined}
       // WorktreeList portals the collapse-all toggle here; it owns the rendered project rows.
       titleAccessory={
         <div

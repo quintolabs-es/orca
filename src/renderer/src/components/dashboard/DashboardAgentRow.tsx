@@ -313,7 +313,10 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         <Tooltip>
           <TooltipTrigger asChild>
             <span
-              className="inline-flex shrink-0 items-center justify-center"
+              className={cn(
+                'inline-flex shrink-0 items-center justify-center',
+                (dotState === 'idle' || (dotState === 'done' && !isUnvisited)) && 'invisible'
+              )}
               aria-label={dotTooltipLabel}
             >
               <AgentStateDot

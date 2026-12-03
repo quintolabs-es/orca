@@ -51,7 +51,7 @@ export function createUiPreferenceActions(set: UISliceSet, get: UISliceGet): Par
     sidebarBody: 'workspaces',
     setSidebarBody: (body) => set({ sidebarBody: body }),
 
-    groupBy: 'repo',
+    groupBy: 'none',
     // Why: group keys are mode-specific, so clear collapsed state on mode switch — stale keys are meaningless and accumulate.
     setGroupBy: (g) => {
       window.api.ui.set({ groupBy: g, collapsedGroups: [] }).catch(console.error)

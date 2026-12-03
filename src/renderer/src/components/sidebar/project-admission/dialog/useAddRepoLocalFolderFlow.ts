@@ -1,20 +1,12 @@
 import { useCallback, useRef } from 'react'
 import { toast } from 'sonner'
-import { track } from '@/diagnostics/telemetry/telemetry'
-import { isGitRepoKind } from '../../../../../../shared/repository/repo-kind'
-import {
-  buildNestedRepoScanTelemetry,
-  createNestedRepoTelemetryAttemptId
-} from '../../../../../../shared/telemetry/nested-repo-telemetry'
 import type { AddRepoExistingWorkspaceSource } from '../../../../../../shared/telemetry/schemas/telemetry-property-schemas'
 import type { WorktreeFetchOptions } from '@/store/slices/worktrees/listing/worktree-fetch-options'
 import type { RepoSlice } from '@/store/repos/repo-state'
 import type { AppState } from '@/store/types'
 import type { ShowNestedRepoReviewArgs } from '../nested-import/useAddRepoNestedReviewState'
-import { createNestedRepoScanId } from './add-repo-dialog-types'
-import { confirmNonGitFolderAdd } from './non-git-folder-confirmation'
+import { useAppStore } from '@/store/index'
 import { translate } from '@/i18n/i18n'
-import { worktreeRefreshOptions } from '../host-selection/add-repo-runtime-owner'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import { addRepoBusyLabels } from './add-repo-busy-labels'
 import {
@@ -24,7 +16,6 @@ import {
   usePickedLocalPathsAutoAdd,
   type LocalPathAddMode,
   type LocalPathAddResult,
-  type PausedLocalPathAdd,
   type OfferWslHost
 } from './add-repo-local-path-batch'
 import { runWithFinally } from '@/lib/run-with-finally'
@@ -35,14 +26,9 @@ export function useAddRepoLocalFolderFlow({
   pickedLocalPaths = null,
   onPickedPathsUnsettled,
   activeRuntimeEnvironmentId,
-  addRepoPath,
-  openModal,
   closeModal,
-  fetchWorktrees,
-  scanNestedRepos,
   setActiveNestedScanId,
   setNestedScanInProgress,
-  showNestedRepoReview,
   onGitRepoReady,
   setIsAdding,
   setAddProjectBusyLabel,
@@ -105,7 +91,7 @@ export function useAddRepoLocalFolderFlow({
   const addLocalPathForGeneration = useCallback(
     async (
       path: string,
-      source: AddRepoExistingWorkspaceSource,
+      _source: AddRepoExistingWorkspaceSource,
       gen: number,
       mode: LocalPathAddMode = 'single'
     ): Promise<LocalPathAddResult> => {
@@ -119,120 +105,22 @@ export function useAddRepoLocalFolderFlow({
         closeModal()
         return { status: 'paused' }
       }
-      setAddProjectBusyLabel(addRepoBusyLabels.scanningRepositories())
-      return runWithFinally(
-        async () => {
-          const attemptId = createNestedRepoTelemetryAttemptId()
-          const scanId = createNestedRepoScanId()
-          const showReview = (
-            extra: Pick<ShowNestedRepoReviewArgs, 'scan' | 'inProgress' | 'reportProject'>
-          ): void =>
-            showNestedRepoReview({
-              ...extra,
-              selectedPath: path,
-              connectionId: null,
-              attemptId,
-              runtimeKind: 'local',
-              scanId,
-              runtimeEnvironmentId: activeRuntimeEnvironmentId
-            })
-          setActiveNestedScanId(scanId, activeRuntimeEnvironmentId ?? null)
-          setNestedScanInProgress(true)
-          const scan = await scanNestedRepos(path, undefined, {
-            scanId,
-            runtimeEnvironmentId: activeRuntimeEnvironmentId ?? null,
-            onProgress: (progressScan) => {
-              if (
-                gen !== localAddGenRef.current ||
-                mode === 'batch' ||
-                progressScan.selectedPathKind !== 'non_git_folder' ||
-                progressScan.repos.length === 0
-              ) {
-                return
-              }
-              showReview({ scan: progressScan, inProgress: true })
-            }
-          })
-          if (gen !== localAddGenRef.current) {
-            return { status: 'cancelled' }
-          }
-          clearNestedScanState()
-          track(
-            'add_repo_nested_scan_result',
-            buildNestedRepoScanTelemetry({
-              attemptId,
-              surface: 'sidebar',
-              runtimeKind: 'local',
-              scan
-            })
-          )
-          if (scan?.selectedPathKind === 'non_git_folder' && mode === 'batch') {
-            return { status: 'skipped' }
-          }
-          if (scan?.selectedPathKind === 'non_git_folder' && scan.repos.length > 0) {
-            // Why: a single-folder decision point cannot queue competing batch review states.
-            // Review actions stay disabled until this final show, so it is the one that reports.
-            const projectAdded = new Promise<PausedLocalPathAdd | null>((reportProject) =>
-              showReview({ scan, inProgress: false, reportProject })
-            )
-            return { status: 'paused', projectAdded }
-          }
-          if (scan?.selectedPathKind === 'non_git_folder') {
-            closeModal()
-            const folder = confirmNonGitFolderAdd(openModal, path)
-            return {
-              status: 'paused',
-              projectAdded: folder.then((repo) => (repo ? { repo } : null))
-            }
-          }
-          setAddProjectBusyLabel(addRepoBusyLabels.openingProject())
-          const repo = await addRepoPath(path, undefined, {
-            runtimeEnvironmentId: activeRuntimeEnvironmentId ?? null
-          })
-          if (gen !== localAddGenRef.current) {
-            return { status: 'cancelled' }
-          }
-          if (!repo) {
-            return { status: 'failed' }
-          }
-          if (isGitRepoKind(repo)) {
-            // Why: a transient non-authoritative refresh must not strand a persisted repo.
-            const ownerOptions = worktreeRefreshOptions(activeRuntimeEnvironmentId ?? null)
-            await fetchWorktrees(repo.id, ownerOptions)
-            if (gen !== localAddGenRef.current) {
-              return { status: 'cancelled' }
-            }
-            if (mode === 'batch') {
-              return { status: 'completed', repo }
-            }
-            await onGitRepoReady(repo.id, source, ownerOptions.executionHostId)
-          } else {
-            // Folder projects activate their synthetic root through the add flow instead of Git checkout completion.
-            closeModal()
-          }
-          return { status: 'completed', repo }
-        },
-        () => {
-          if (gen === localAddGenRef.current) {
-            clearNestedScanState()
-          }
-        }
-      )
+      setAddProjectBusyLabel(addRepoBusyLabels.openingFolder())
+      const repo = await useAppStore.getState().addNonGitFolder(path, {
+        runtimeEnvironmentId: activeRuntimeEnvironmentId ?? null
+      })
+      if (gen !== localAddGenRef.current) {
+        return { status: 'cancelled' }
+      }
+      if (!repo) {
+        return { status: 'failed' }
+      }
+      if (mode === 'single') {
+        closeModal()
+      }
+      return { status: 'completed', repo }
     },
-    [
-      activeRuntimeEnvironmentId,
-      addRepoPath,
-      clearNestedScanState,
-      closeModal,
-      fetchWorktrees,
-      onGitRepoReady,
-      openModal,
-      scanNestedRepos,
-      setActiveNestedScanId,
-      setAddProjectBusyLabel,
-      setNestedScanInProgress,
-      showNestedRepoReview
-    ]
+    [activeRuntimeEnvironmentId, closeModal, setAddProjectBusyLabel]
   )
 
   const handleAddLocalPath = useCallback(
@@ -252,8 +140,8 @@ export function useAddRepoLocalFolderFlow({
   )
 
   const handleAddLocalPaths = useCallback(
-    (paths: readonly string[], source: AddRepoExistingWorkspaceSource, gen: number) =>
-      addLocalPathsForGeneration({
+    async (paths: readonly string[], source: AddRepoExistingWorkspaceSource, gen: number) => {
+      const outcome = await addLocalPathsForGeneration({
         paths,
         source,
         gen,
@@ -261,8 +149,13 @@ export function useAddRepoLocalFolderFlow({
         activeRuntimeEnvironmentId,
         addLocalPathForGeneration,
         onGitRepoReady
-      }),
-    [activeRuntimeEnvironmentId, addLocalPathForGeneration, onGitRepoReady]
+      })
+      if (paths.length > 1 && outcome === 'completed') {
+        closeModal()
+      }
+      return outcome
+    },
+    [activeRuntimeEnvironmentId, addLocalPathForGeneration, closeModal, onGitRepoReady]
   )
 
   useDroppedLocalPathAutoAdd({

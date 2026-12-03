@@ -252,6 +252,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
           {/* Show the actionable disabled reason over every hit area. */}
           <AgentStateDot
             state={dotState}
+            className={
+              dotState === 'idle' || (dotState === 'done' && !isUnvisited) ? 'invisible' : undefined
+            }
             size="sm"
             title={sendTargetDisabledReason ? null : undefined}
             tooltipSide="right"

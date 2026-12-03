@@ -93,9 +93,7 @@ export async function addLocalPathsForGeneration({
     )
     return 'completed'
   }
-  return sawFailure || (shouldDeferGitRepoReady && gitRepoIds.length === 0)
-    ? 'unsettled'
-    : 'completed'
+  return sawFailure ? 'unsettled' : 'completed'
 }
 
 async function runPickedLocalPathsBatch({

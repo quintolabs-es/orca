@@ -7,6 +7,7 @@ import type {
   RuntimeRepositoryIssueCommandSurface
 } from './lazy-runtime-repository-review-commands'
 import type { RuntimeNestedRepoImport } from './runtime-nested-repo-import'
+import { serializeFolderRegistration } from '../../workspaces/catalog/folder-registration-lock'
 import type { RuntimeProjectGroupController } from './runtime-project-group-controller'
 import type { RuntimeProjectHostSetupController } from './runtime-project-host-setup-controller'
 import type { RuntimeRepositoryForkBackfill } from './runtime-repository-fork-backfill'
@@ -152,12 +153,18 @@ export function installRuntimeRepositoryCommandSurface(
     saveSparsePreset: sparse.save.bind(sparse),
     removeSparsePreset: sparse.remove.bind(sparse),
     addRepo: async (...args: Parameters<typeof registrations.add>) => {
-      const repo = await registrations.add(...args)
+      const repo =
+        args[1] === 'folder'
+          ? await serializeFolderRegistration(() => registrations.add(...args))
+          : await registrations.add(...args)
       void target.repositoryForkBackfill.enqueue([repo])
       return repo
     },
     createRepo: async (...args: Parameters<typeof registrations.create>) => {
-      const result = await registrations.create(...args)
+      const result =
+        args[2] === 'folder'
+          ? await serializeFolderRegistration(() => registrations.create(...args))
+          : await registrations.create(...args)
       if ('repo' in result) {
         void target.repositoryForkBackfill.enqueue([result.repo])
       }

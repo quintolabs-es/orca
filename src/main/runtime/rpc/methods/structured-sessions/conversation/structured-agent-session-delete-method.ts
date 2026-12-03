@@ -5,7 +5,7 @@ import { ownerOnly } from '../../bots-caller-gates'
 import { requireStructuredCapability } from '../creation/structured-agent-session-gate'
 
 export const STRUCTURED_AGENT_SESSION_DELETE_METHOD = defineMethod({
-  // Deletes the chat for good on this host: its records, journal and tabs; the agent's transcript stays.
+  // Deletes the chat and its owned provider history on this host.
   name: 'agentSession.delete',
   permission: 'workspace',
   params: OptionsParams,

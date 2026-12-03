@@ -35,7 +35,6 @@ import {
 } from './profile-writing/primary-state-writes'
 import type { ProfileStateDatabaseQuarantine } from '../profile-state/recovery/profile-state-database-quarantine'
 import { writeVersionedProfileStateExport } from '../profile-state/legacy-json/profile-state-versioned-export'
-import { createInitialHomeWorkspaceState } from './profile-loading/initial-home-workspace'
 import { registerLoadedPaneIdentity } from './profile-loading/register-loaded-pane-identity'
 import {
   beginProfileStateMaintenance,
@@ -133,12 +132,7 @@ export class Store {
       }
     )
     const movedReadMarks = moveChatReadMarksAtLoad(normalized.state)
-    let initialState = movedReadMarks
-    // Only a missing desktop profile document receives initial data; empty saved profiles stay empty.
-    if (options.initializeHomeWorkspace && !profileDocumentExisted) {
-      initialState = createInitialHomeWorkspaceState(initialState)
-      this.runtime.loadNeedsSave = true
-    }
+    const initialState = movedReadMarks
     this.profileBornThisLoad = !imported && !profileDocumentExisted
     this.runtime.state = this.state = initialState
     this.runtime.activeViewPreference = new ActiveViewPreference(

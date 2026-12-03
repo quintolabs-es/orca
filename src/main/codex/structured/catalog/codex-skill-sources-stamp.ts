@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFile, stat } from 'node:fs/promises'
 import { homedir } from 'node:os'
-import { dirname, join } from 'node:path'
+import { join } from 'node:path'
 import { findSkillFiles } from '../../../skills/discovery/skill-root-file-walk'
 import { runSkillCandidateTasks } from '../../../skills/filesystem/skill-candidate-concurrency'
 import {
@@ -173,24 +173,7 @@ export function createCodexSkillSourcesStamp(
   }
 }
 
-/** Codex reads project skills and config in each folder from the git root down to cwd. */
-async function projectDirectories(cwd: string, signal: AbortSignal): Promise<string[]> {
-  const chain: string[] = []
-  for (let directory = cwd; ; directory = dirname(directory)) {
-    signal.throwIfAborted()
-    chain.push(directory)
-    if (
-      await stat(join(directory, '.git')).then(
-        () => true,
-        () => false
-      )
-    ) {
-      break
-    }
-    if (dirname(directory) === directory) {
-      chain.splice(1)
-      break
-    }
-  }
-  return chain
+function projectDirectories(cwd: string, signal: AbortSignal): Promise<string[]> {
+  signal.throwIfAborted()
+  return Promise.resolve([cwd])
 }

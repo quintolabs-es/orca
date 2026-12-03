@@ -16,7 +16,6 @@ type RightSidebarActivityVisibilityState = {
 export function getVisibleRightSidebarActivityItems(
   items: ActivityBarItem[],
   {
-    isFolder,
     isFolderWorkspace,
     hasRemoteHost,
     isBot,
@@ -38,12 +37,12 @@ export function getVisibleRightSidebarActivityItems(
   return items.filter(
     (item) =>
       !item.botPageOnly &&
+      !item.gitOnly &&
+      item.id !== 'workspaces' &&
+      item.id !== 'pr-checks' &&
       (item.botOnly
         ? hasChatWorkers
-        : (!item.gitOnly ||
-            !isFolder ||
-            (isFolderWorkspace && !isGroupHome && item.id === 'source-control')) &&
-          (!item.folderOnly || (isFolderWorkspace && !isGroupHome)) &&
+        : (!item.folderOnly || (isFolderWorkspace && !isGroupHome)) &&
           (!item.remoteHostOnly || hasRemoteHost))
   )
 }

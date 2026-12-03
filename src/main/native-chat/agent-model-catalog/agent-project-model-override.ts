@@ -1,5 +1,5 @@
 import type { Dirent } from 'node:fs'
-import { readdir, readFile, stat } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { independentAgentModelCatalog } from '../../../shared/agent-session/options/model-catalog/agent-model-catalog-ownership'
 import {
@@ -13,36 +13,8 @@ import {
 
 // Project model/effort settings invalidate the account default without resolving a replacement.
 
-async function exists(path: string): Promise<boolean> {
-  try {
-    await stat(path)
-    return true
-  } catch {
-    return false
-  }
-}
-
-async function isProjectRoot(dir: string): Promise<boolean> {
-  const git = join(dir, '.git')
-  try {
-    const entry = await stat(git)
-    return entry.isFile() || (await exists(join(git, 'HEAD')))
-  } catch {
-    return false
-  }
-}
-
-async function projectConfigDirectories(cwd: string): Promise<string[]> {
-  const chain: string[] = []
-  for (let dir = resolve(cwd); ; dir = dirname(dir)) {
-    chain.push(dir)
-    if (await isProjectRoot(dir)) {
-      return chain
-    }
-    if (dirname(dir) === dir) {
-      return [resolve(cwd)]
-    }
-  }
+function projectConfigDirectories(cwd: string): string[] {
+  return [resolve(cwd)]
 }
 
 type ProjectModelFile = {
@@ -217,7 +189,7 @@ export async function workspaceMayOverrideDefaultModel(input: {
   }
   const dirs = layers.wholeAncestry
     ? ancestry(input.workspacePath)
-    : await projectConfigDirectories(input.workspacePath)
+    : projectConfigDirectories(input.workspacePath)
   const results = await Promise.all(
     dirs.map((dir) => directoryMayOverride(dir, layers, input.accountHomePath))
   )

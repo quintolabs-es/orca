@@ -33,6 +33,7 @@ type Props = {
   executionHostId?: ExecutionHostId
   /** Fold compact agents behind the mark stack in the details row. */
   newCardStyle?: boolean
+  forceFull?: boolean
   className?: string
 }
 
@@ -40,6 +41,7 @@ export default React.memo(function WorktreeCardAgents({
   worktreeId,
   executionHostId,
   newCardStyle = false,
+  forceFull = false,
   className
 }: Props) {
   const allRoots = useAgentPresentation(
@@ -52,6 +54,7 @@ export default React.memo(function WorktreeCardAgents({
       worktreeId={worktreeId}
       executionHostId={executionHostId}
       newCardStyle={newCardStyle}
+      forceFull={forceFull}
       roots={roots}
       hostFiltered={roots !== allRoots}
       className={className}
@@ -65,11 +68,12 @@ function WorktreeCardAgentsGate({
   worktreeId,
   executionHostId,
   newCardStyle = false,
+  forceFull = false,
   roots,
   hostFiltered,
   className
 }: Props & { roots: readonly string[]; hostFiltered: boolean }) {
-  const display = useWorktreeAgentDisplay()
+  const display = useWorktreeAgentDisplay(forceFull)
   const compact = display.agentActivityDisplayMode === 'compact'
   const expansion = useWorktreeAgentExpansionState(worktreeId, executionHostId)
   const pickingSendTarget = useIsWorktreePickingSendTarget(worktreeId, newCardStyle && compact)

@@ -13,6 +13,7 @@ import type {
   ProjectUpdateArgs
 } from '../../../shared/project/project-types'
 import type { Repo } from '../../../shared/repository/repo-types'
+import { serializeFolderRegistration } from '../../workspaces/catalog/folder-registration-lock'
 import {
   getRepoExecutionHostId,
   getSshTargetIdForExecutionHost,
@@ -127,7 +128,9 @@ export class RuntimeProjectHostSetupController {
     if (sshTargetId) {
       throw sshTargetNotServedError(sshTargetId)
     }
-    const repo = await this.deps.addRepo(args.path, kind, args.hostId)
+    const repo = await serializeFolderRegistration(() =>
+      this.deps.addRepo(args.path, kind, args.hostId)
+    )
     const repoWasCreated = !knownRepoIds.has(repo.id)
     // Stored remotes may predate user-added ones; probe current Git state.
     const folderRemote =

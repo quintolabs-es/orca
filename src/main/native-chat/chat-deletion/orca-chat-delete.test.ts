@@ -1,4 +1,4 @@
-import { afterEach, expect, it } from 'vitest'
+import { afterEach, expect, it, vi } from 'vitest'
 import { foldAgentSessionStatusEvent } from '../../../shared/agent-session/view/agent-session-status-snapshot-fold'
 import type { AgentSessionStatusEvent } from '../../../shared/agent-session/agent-session-wire'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'
@@ -14,6 +14,10 @@ import {
 import { eventually } from '../agent-session-wire/host/testing/structured-agent-session-queued-message-rig-provider.test-fixture'
 import { appendUsageLimitedTurn } from '../agent-session-wire/host/testing/structured-agent-session-usage-limited-turn.test-fixture'
 import { deleteOrcaChat } from './orca-chat-delete'
+
+vi.mock('./delete-owned-provider-conversations', () => ({
+  deleteOwnedProviderConversations: async () => true
+}))
 
 let rig: QueuedMessageTestRig | undefined
 afterEach(async () => {

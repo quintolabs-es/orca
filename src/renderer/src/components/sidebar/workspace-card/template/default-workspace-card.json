@@ -17,7 +17,7 @@
     "metaRow": "!vars.compact && vars.detailsRow",
     "detachedInMeta": "vars.metaRow && !vars.newStyle && !vars.folder && ws.detachedHead",
     "branch": "!vars.folder && len(ws.branch) > 0 && !vars.newStyle && (!vars.compact || ws.branch != ws.name)",
-    "identityInMeta": "vars.newStyle && vars.metaRow && options.show.branch && ws.identity != null",
+    "identityInMeta": "!vars.folder && vars.newStyle && vars.metaRow && options.show.branch && ws.identity != null",
     "folderInMeta": "vars.v1 ? vars.metaRow && options.show.branch && vars.folder && ws.identity != null : !vars.v2 && vars.folder",
     "conflict": "git.conflictOperation == 'cherry-pick'",
     "hasComment": "len(trim(ws.comment)) > 0",
@@ -38,10 +38,10 @@
     "headerActions": "vars.star || place.deleteQuickAction",
     "inlineAgents": "options.show.inlineAgents && !vars.compact",
     "title": "trim(ws.title)",
-    "hoverBranch": "vars.newStyle ? ws.identity : vars.compact && vars.branch ? ws.branch : null",
+    "hoverBranch": "vars.folder ? null : vars.newStyle ? ws.identity : vars.compact && vars.branch ? ws.branch : null",
     "hoverTitle": "len(vars.title) > 0 && vars.title != vars.hoverBranch ? vars.title : null",
     "hoverDetails": "place.compactLine || ws.hasRenameError || (!vars.classic && (links.count > 0 || links.issue || links.linearIssue || links.jiraIssue || review != null || vars.hasComment || (options.show.automation && provenance.automation) || (options.show.cli && provenance.cli) || provenance.bot || ports.count > 0 || vars.hoverTitle != null || vars.hoverBranch != null))",
-    "singleLine": "!(vars.hasMetaRow || git.remoteBranchConflict != null || (vars.v2 && ws.removalError != null) || lineage.toggleable || (vars.inlineAgents && (!vars.v2 || (agents != null && agents.count > 0))))"
+    "singleLine": "!vars.folder && !(vars.hasMetaRow || git.remoteBranchConflict != null || (vars.v2 && ws.removalError != null) || lineage.toggleable || (vars.inlineAgents && (!vars.v2 || (agents != null && agents.count > 0))))"
   },
   "frame": {
     "singleLine": "=vars.singleLine",
@@ -274,7 +274,7 @@
           "grow": true,
           "gap": "md",
           "inset": "=place.compactLine ? 'start' : 'none'",
-          "overflow": "=vars.inlineAgents || links.count > 1 ? 'visible' : 'clip'"
+          "overflow": "=vars.folder || vars.inlineAgents || links.count > 1 ? 'visible' : 'clip'"
         },
         "children": [
           {
@@ -293,9 +293,10 @@
           { "el": "LinearSetupPrompt", "when": "place.isActive && links.linearIssue" },
           {
             "el": "Agents",
-            "when": "vars.inlineAgents",
+            "when": "vars.inlineAgents && !vars.folder",
             "props": { "tight": "=!(vars.hasMetaRow || git.remoteBranchConflict != null)" }
           },
+          { "el": "WorkspaceChats", "when": "vars.folder" },
           {
             "el": "ChildToggle",
             "when": "!vars.v2 && lineage.toggleable"

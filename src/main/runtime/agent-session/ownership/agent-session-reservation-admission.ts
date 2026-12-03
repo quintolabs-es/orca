@@ -1,6 +1,7 @@
 /** Evaluate reservation identity/replay/CAS without I/O; commit applies the winning record and operation row in one store transaction. */
 
 import { agentSessionRefusalError } from '../../../../shared/agent-session/failures/agent-session-wire-refusals'
+import { isProviderConversationDeleting } from './provider-deletion-lock'
 import type { AgentSessionAdmissionModels } from '../records/agent-session-record-options'
 import { chatAgentsShareConversations } from '../../../../shared/agent-session/view/structured-agent-cli-conversation-adoption'
 import {
@@ -229,6 +230,9 @@ export function assertAdoptedConversationUnowned(
   const adopted = request.adoptedHandleLink
   if (!adopted) {
     return
+  }
+  if (isProviderConversationDeleting(adopted.handle)) {
+    throw agentSessionRefusalError('agent_session_conflict', { reason: 'chatStarting' })
   }
   const root = agentSessionProviderHandleRoot(adopted.handle)
   for (const record of listAgentSessionConversations(state)) {

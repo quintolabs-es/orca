@@ -221,6 +221,7 @@ export function configureDevUserDataPath(isDev: boolean): void {
   }
 
   if (!isDev) {
+    app.setPath('userData', join(app.getPath('appData'), 'Orca Quintolabs'))
     return
   }
   const overrideUserDataPath = process.env.ORCA_DEV_USER_DATA_PATH
@@ -265,8 +266,8 @@ export function configureOrcaUserDataPathEnv(): void {
 
 export function shouldInstallManagedHooks(isDev: boolean): boolean {
   void isDev
-  // Codex hooks now target Orca-owned homes; retain installation until every agent has its own seam.
-  return true
+  // Avoid changing hooks shared with the separately installed upstream app.
+  return false
 }
 
 export function installDevParentDisconnectQuit(isDev: boolean): void {

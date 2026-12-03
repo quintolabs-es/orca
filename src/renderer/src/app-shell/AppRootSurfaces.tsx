@@ -7,7 +7,7 @@ import { createPortal } from 'react-dom'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
 import { RecoverableRenderErrorBoundary } from '../components/error-boundaries/RecoverableRenderErrorBoundary'
-import NewWorkspaceComposerModal from '../components/new-workspace/composer/NewWorkspaceComposerModal'
+import { FolderWorkspacePicker } from '../components/new-workspace/FolderWorkspacePicker'
 import { CrashReportDialog } from '../components/crash-report/CrashReportDialog'
 import { MarkdownTemplatePicker } from '../components/editor/markdown/documents/MarkdownTemplatePicker'
 import RecentTabSwitcher from '../components/tab-bar/recent-switcher/RecentTabSwitcher'
@@ -53,9 +53,6 @@ const StatusBar = lazy(() =>
 const SetupGuideModal = lazy(() => import('../components/setup-guide/SetupGuideModal'))
 const FeatureWallModal = lazy(() => import('../components/feature-wall/FeatureWallModal'))
 const FeatureTipsModal = lazy(() => import('../components/feature-tips/FeatureTipsModal'))
-const AddRepoDialog = lazy(
-  () => import('../components/sidebar/project-admission/dialog/AddRepoDialog')
-)
 const NonGitFolderDialog = lazy(
   () => import('../components/sidebar/project-admission/dialog/NonGitFolderDialog')
 )
@@ -121,7 +118,7 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
   // Memoized: subscribe so a language change still repaints its labels.
   useTranslation()
   const languageReady = useLanguageReadiness((state) => state.ready)
-  const { mountedLazyModalIds, shouldMountAddRepoDialog } = useLazyModalMounts()
+  const { mountedLazyModalIds } = useLazyModalMounts()
   usePreloadWorktreeJumpPalette()
   usePrefetchAvatarCapability()
   useLocalAgentCliUpdateCheck()
@@ -182,13 +179,13 @@ export const AppRootSurfaces = memo(function AppRootSurfaces(props: {
       {/* Keep Create in the entry bundle so a stale lazy chunk cannot strand users. */}
       {activeModal === 'new-workspace-composer' ? (
         <ModalBoundary boundaryId="modal.new-workspace-composer" resetKey>
-          <NewWorkspaceComposerModal />
+          <FolderWorkspacePicker />
         </ModalBoundary>
       ) : null}
       <Suspense fallback={null}>
-        {shouldMountAddRepoDialog ? (
+        {activeModal === 'add-repo' ? (
           <ModalBoundary boundaryId="modal.add-repo" resetKey={activeModal === 'add-repo'}>
-            <AddRepoDialog />
+            <FolderWorkspacePicker />
           </ModalBoundary>
         ) : null}
         {/* Settings can add projects without Sidebar; host its handoff dialogs here too. */}
