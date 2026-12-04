@@ -101,8 +101,8 @@ describe('default workspace card', () => {
     }
   })
 
-  // Folder and git rows mix in Status grouping, so every style marks a folder row with its project too.
-  it('shows the project chip on folder rows unless the group already names the project', () => {
+  // A folder workspace is its own project, so its name already identifies it.
+  it('never shows the project chip on folder rows', () => {
     for (const style of ['classic', 'compact', 'new']) {
       for (const hideRepoBadge of [false, true]) {
         const facts = {
@@ -118,7 +118,7 @@ describe('default workspace card', () => {
         expect(
           drawn.some(({ node }) => node.el === 'RepoChip'),
           `${style}, hideRepoBadge ${hideRepoBadge}`
-        ).toBe(!hideRepoBadge)
+        ).toBe(false)
       }
     }
   })
