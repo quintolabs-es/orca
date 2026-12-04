@@ -4,6 +4,7 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip
 import { useOptionalShortcutLabel } from '@/lib/keyboard/useShortcutLabel'
 import { useTranslate } from '@/i18n/use-translate'
 import type { WorktreeContextMenuModel } from './use-worktree-context-menu-model'
+import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import { shouldShowWorktreeContextMenuDeleteShortcut } from './use-worktree-context-menu-delete-shortcut'
 
 export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeContextMenuModel }) {
@@ -18,14 +19,16 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
     isMultiContext,
     lineageDescendantCount,
     removesProject,
+    repo,
     worktree
   } = model
+  const folderProject = repo != null && isFolderRepo(repo)
   const projectMissing = !isMultiContext && worktree.isMainWorktree && !removesProject
   const label = contextDeletePending
     ? t('auto.components.sidebar.WorktreeContextMenu.b42391d8bf', 'Deleting…')
     : isMultiContext
       ? deleteLabel
-      : folderWorkspaceId
+      : folderWorkspaceId || folderProject
         ? t('auto.components.sidebar.WorktreeContextMenu.250de158fd', 'Remove Workspace')
         : removesProject
           ? t('auto.components.sidebar.WorktreeContextMenu.f5ac91531d', 'Remove Project from Orca')
@@ -38,7 +41,7 @@ export function WorktreeContextMenuDeleteItems({ model }: { model: WorktreeConte
   return (
     <>
       {/* Git cannot remove primary checkouts; keep disabled Delete beside the enabled Remove Project action. */}
-      {!isMultiContext && removesProject ? (
+      {!isMultiContext && removesProject && !folderProject ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <DropdownMenuItem

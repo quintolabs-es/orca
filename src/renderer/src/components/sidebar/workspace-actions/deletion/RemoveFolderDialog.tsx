@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button'
 import { useAppStore } from '@/store'
 import { useTranslate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { isFolderRepo } from '../../../../../../shared/repository/repo-kind'
 import {
   getRepoExecutionHostId,
   isRuntimeOwnedSshTargetId,
@@ -45,6 +46,13 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
     typeof modalData.hostId === 'string' ? normalizeExecutionHostId(modalData.hostId) : null
 
   // Remote files remain on the named host’s disk; ghost-host labels explain where recovery is possible.
+  const folderProject = useAppStore((s) => {
+    const repo = s.repos.find(
+      (candidate) =>
+        candidate.id === repoId && (!hostId || getRepoExecutionHostId(candidate) === hostId)
+    )
+    return repo != null && isFolderRepo(repo)
+  })
   const sshConnectionId = useAppStore(
     (s) =>
       s.repos
@@ -166,7 +174,9 @@ const RemoveFolderDialog = React.memo(function RemoveFolderDialog() {
       <DialogContent surface="security" className="max-w-sm sm:max-w-sm" showCloseButton={false}>
         <DialogHeader>
           <DialogTitle className="text-sm">
-            {t('auto.components.sidebar.RemoveFolderDialog.b79b39d865', 'Remove Project')}
+            {folderProject
+              ? t('auto.components.sidebar.WorktreeContextMenu.250de158fd', 'Remove Workspace')
+              : t('auto.components.sidebar.RemoveFolderDialog.b79b39d865', 'Remove Project')}
           </DialogTitle>
           <DialogDescription className="text-xs">
             {descriptionBeforeName}
