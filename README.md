@@ -10,4 +10,10 @@ cd orca
 ./install.sh
 ```
 
+To update, quit the app and run:
+
+```sh
+./install.sh --update
+```
+
 The original Orca README is available in [README.ORCA.md](README.ORCA.md).
