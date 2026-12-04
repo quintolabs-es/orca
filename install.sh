@@ -12,7 +12,7 @@ if [ "$#" -gt 1 ] || { [ -n "$mode" ] && [ "$mode" != --update ]; }; then
   exit 1
 fi
 
-installation="$HOME/Applications/Orca Quintolabs.app"
+installation="/Applications/Orca Quintolabs.app"
 app_running() {
   ps -axo command= | awk -v app="$installation/Contents/MacOS/Orca" '
     { sub(/^[[:space:]]+/, ""); if (index($0, app) == 1 && (length($0) == length(app) || substr($0, length(app) + 1, 1) == " ")) found = 1 }
@@ -38,8 +38,7 @@ fi
 
 artifact_branch=build/macos-tour-copy-v4-result
 artifact_commit=569b784f250bd463835bf3f92a93dab22e63f183
-mkdir -p "$HOME/Applications"
-temporary=$(mktemp -d "$HOME/Applications/.orca-install.XXXXXXXX")
+temporary=$(mktemp -d "/Applications/.orca-install.XXXXXXXX")
 update_complete=0
 cleanup() {
   if [ -e "$temporary/previous.app" ] && [ "$update_complete" -eq 0 ]; then
@@ -60,18 +59,16 @@ if [ "$(git -C "$temporary/installer" rev-parse HEAD)" != "$artifact_commit" ]; 
   exit 1
 fi
 
-if [ -e "$installation" ]; then
-  mkdir -p "$temporary/staging"
-  HOME="$temporary/staging" sh "$temporary/installer/install-macos.sh" > "$temporary/install.log"
-  if app_running; then
-    echo 'Quit Orca Quintolabs before updating; no files were changed.' >&2
-    exit 1
-  fi
-  mv "$installation" "$temporary/previous.app"
-  mv "$temporary/staging/Applications/Orca Quintolabs.app" "$installation"
-  update_complete=1
-  printf 'Updated %s\nLaunch with: open "%s"\n' "$installation" "$installation"
-  printf '%s\n' 'This is an ad-hoc-signed development build; it is not notarized.'
-else
-  sh "$temporary/installer/install-macos.sh"
+mkdir -p "$temporary/staging"
+HOME="$temporary/staging" sh "$temporary/installer/install-macos.sh" > "$temporary/install.log"
+if app_running; then
+  echo 'Quit Orca Quintolabs before updating; no files were changed.' >&2
+  exit 1
 fi
+if [ -e "$installation" ]; then
+  mv "$installation" "$temporary/previous.app"
+fi
+mv "$temporary/staging/Applications/Orca Quintolabs.app" "$installation"
+update_complete=1
+printf 'Installed %s\nLaunch with: open "%s"\n' "$installation" "$installation"
+printf '%s\n' 'This is an ad-hoc-signed development build; it is not notarized.'
