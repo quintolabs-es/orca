@@ -2,7 +2,7 @@ import React, { Suspense } from 'react'
 import { lazyWithRetry as lazy } from '@/app-shell/startup/lazy-with-retry'
 import type { WorktreeCardController } from '../controller/use-worktree-card-controller'
 import WorktreeCardAgents from '../activity/WorktreeCardAgents'
-import { WorkspaceChats } from '../activity/WorkspaceChats'
+import { WorkspaceChats, WorkspaceSessionsToggle } from '../activity/WorkspaceChats'
 import { WorktreeCardAgentMarkStack } from '../activity/WorktreeCardAgentMarkStack'
 import { WorktreeCardLineAgents } from '../activity/worktree-card-line-agents'
 import { WorktreeCardLineAgentMore } from '../activity/worktree-card-line-agent-more'
@@ -60,6 +60,9 @@ function detailsHover(
 export const CARD_ACTIVITY_PARTS = {
   WorkspaceChats: part([], (_props, _children, card) => (
     <WorkspaceChats worktreeId={card.worktree.id} executionHostId={card.worktree.hostId} />
+  )),
+  SessionsToggle: part([], (_props, _children, card) => (
+    <WorkspaceSessionsToggle worktreeId={card.worktree.id} />
   )),
   StatusLane: part(['unreadAction'], (props, _children, card) => (
     <WorktreeCardStatusLane card={card} showUnreadAction={props.unreadAction === true} />
