@@ -41,11 +41,11 @@ const LOCALIZED_STEP_COPY: Partial<Record<string, StepCopyThunk>> = {
   'agent-sessions-new-tab': () => ({
     title: translate(
       'components.contextualTours.agentSessions.newTab.title',
-      'New agents start here'
+      'Start an agent session'
     ),
     body: translate(
       'components.contextualTours.agentSessions.newTab.body',
-      'Click + to start an agent, a terminal, or a browser tab.'
+      'Click + to start an agent session in the selected workspace, or open a terminal or browser tab.'
     )
   }),
   'agent-sessions-split-chat': () => ({
@@ -87,11 +87,11 @@ const LOCALIZED_STEP_COPY: Partial<Record<string, StepCopyThunk>> = {
   'agent-sessions-parallel': () => ({
     title: translate(
       'auto.components.contextual.tours.contextual.tour.step.copy.agent.sessions.parallel.title',
-      'Start another task in parallel'
+      'Create another workspace'
     ),
     body: translate(
       'auto.components.contextual.tours.contextual.tour.step.copy.agent.sessions.parallel.body',
-      'Each worktree gets its own branch, so parallel work stays separate.'
+      'Choose another folder to work in. Each workspace can contain multiple independent agent sessions.'
     )
   }),
   'browser-annotate': () => ({

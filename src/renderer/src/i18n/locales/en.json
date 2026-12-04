@@ -19509,8 +19509,8 @@
                         "action": "Split terminal"
                       },
                       "parallel": {
-                        "title": "Start another task in parallel",
-                        "body": "Each worktree gets its own branch, so parallel work stays separate."
+                        "title": "Create another workspace",
+                        "body": "Choose another folder to work in. Each workspace can contain multiple independent agent sessions."
                       }
                     }
                   },
@@ -25041,8 +25041,8 @@
     "contextualTours": {
       "agentSessions": {
         "newTab": {
-          "title": "New agents start here",
-          "body": "Click + to start an agent, a terminal, or a browser tab."
+          "title": "Start an agent session",
+          "body": "Click + to start an agent session in the selected workspace, or open a terminal or browser tab."
         },
         "splitChat": {
           "body": "Press {terminal.splitRight}, or click the split button at the top of the chat. Each side gets its own tabs.",

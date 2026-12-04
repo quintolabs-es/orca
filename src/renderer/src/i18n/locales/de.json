@@ -19042,8 +19042,8 @@
                         "action": "Terminal teilen"
                       },
                       "parallel": {
-                        "title": "Eine weitere Aufgabe parallel starten",
-                        "body": "Jeder Worktree erhält einen eigenen Branch, damit parallele Arbeiten getrennt bleiben."
+                        "title": "Einen weiteren Arbeitsbereich erstellen",
+                        "body": "Wähle einen weiteren Ordner zum Arbeiten. Jeder Arbeitsbereich kann mehrere unabhängige Agentensitzungen enthalten."
                       }
                     }
                   },
@@ -24501,8 +24501,8 @@
     "contextualTours": {
       "agentSessions": {
         "newTab": {
-          "title": "Neue Agenten starten hier",
-          "body": "Klicke auf +, um einen Agenten, ein Terminal oder einen Browser-Tab zu starten."
+          "title": "Eine Agentensitzung starten",
+          "body": "Klicke auf +, um eine Agentensitzung im ausgewählten Arbeitsbereich oder ein Terminal bzw. einen Browser-Tab zu öffnen."
         },
         "splitChat": {
           "body": "Drücke {terminal.splitRight} oder klicke oben im Chat auf die Schaltfläche zum Teilen. Jede Seite erhält ihre eigenen Tabs.",

@@ -19042,8 +19042,8 @@
                         "action": "Terminali böl"
                       },
                       "parallel": {
-                        "title": "Paralel olarak başka bir görev başlatın",
-                        "body": "Her worktree'nin kendi branch'i vardır, böylece paralel işler birbirinden ayrı kalır."
+                        "title": "Başka bir çalışma alanı oluştur",
+                        "body": "Çalışmak için başka bir klasör seçin. Her çalışma alanı birden fazla bağımsız aracı oturumu içerebilir."
                       }
                     }
                   },
@@ -24479,8 +24479,8 @@
           "action": "Bölmeyi böl"
         },
         "newTab": {
-          "title": "Yeni ajanlar burada başlar",
-          "body": "Bir ajan, terminal veya tarayıcı sekmesi açmak için + düğmesine tıklayın."
+          "title": "Bir aracı oturumu başlat",
+          "body": "Seçili çalışma alanında bir aracı oturumu başlatmak veya bir terminal ya da tarayıcı sekmesi açmak için + düğmesine tıklayın."
         },
         "splitChat": {
           "body": "{terminal.splitRight} tuşlarına basın veya sohbetin üstündeki bölme düğmesine tıklayın. Her iki bölmenin kendi sekmeleri olur.",

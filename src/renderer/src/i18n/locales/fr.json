@@ -18916,8 +18916,8 @@
                         "action": "Scinder le terminal"
                       },
                       "parallel": {
-                        "title": "Lancez une autre tâche en parallèle",
-                        "body": "Chaque worktree a sa propre branche, ce qui garde le travail en parallèle séparé."
+                        "title": "Créer un autre espace de travail",
+                        "body": "Choisissez un autre dossier de travail. Chaque espace de travail peut contenir plusieurs sessions d’agent indépendantes."
                       }
                     }
                   },
@@ -24518,8 +24518,8 @@
     "contextualTours": {
       "agentSessions": {
         "newTab": {
-          "title": "Les nouveaux agents démarrent ici",
-          "body": "Cliquez sur + pour démarrer un agent, un terminal ou un onglet de navigateur."
+          "title": "Démarrer une session d’agent",
+          "body": "Cliquez sur + pour démarrer une session d’agent dans l’espace de travail sélectionné, ou ouvrir un terminal ou un onglet de navigateur."
         },
         "splitChat": {
           "body": "Appuyez sur {terminal.splitRight}, ou cliquez sur le bouton de division en haut du chat. Chaque côté a ses propres onglets.",

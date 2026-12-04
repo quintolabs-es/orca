@@ -18544,8 +18544,8 @@
                         "action": "Dividir terminal"
                       },
                       "parallel": {
-                        "title": "Empieza otra tarea en paralelo",
-                        "body": "Cada worktree tiene su propia rama, así que el trabajo en paralelo se mantiene separado."
+                        "title": "Crea otro espacio de trabajo",
+                        "body": "Elige otra carpeta para trabajar. Cada espacio de trabajo puede contener varias sesiones de agente independientes."
                       }
                     }
                   },
@@ -24187,8 +24187,8 @@
     "contextualTours": {
       "agentSessions": {
         "newTab": {
-          "title": "Los agentes nuevos empiezan aquí",
-          "body": "Haz clic en + para iniciar un agente, un terminal o una pestaña del navegador."
+          "title": "Inicia una sesión de agente",
+          "body": "Haz clic en + para iniciar una sesión de agente en el espacio de trabajo seleccionado, o abrir una terminal o pestaña del navegador."
         },
         "splitChat": {
           "body": "Pulsa {terminal.splitRight} o haz clic en el botón de dividir en la parte superior del chat. Cada lado tiene sus propias pestañas.",
