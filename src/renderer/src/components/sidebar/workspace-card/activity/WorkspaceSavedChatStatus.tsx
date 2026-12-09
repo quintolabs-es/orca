@@ -7,24 +7,45 @@ import { chatPaneKey } from '../../../../../../shared/agent-session/view/structu
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 import type { RuntimeClientTarget } from '../../../../../../shared/remote-runtime/host-catalog/runtime-client-target'
 
+export type SavedChatStatus = 'working' | 'waiting' | 'done' | null
+
+/** Resolves a saved session's status and hands it to `children`, which draws the row. */
 export function WorkspaceSavedChatStatus({
   sessionId,
-  hostId
+  hostId,
+  children
 }: {
   sessionId: string
   hostId: ExecutionHostId
-}): React.JSX.Element | null {
+  children: (status: SavedChatStatus) => React.ReactNode
+}): React.ReactNode {
   const target = useMemo(() => ipcOrRuntimeTargetForHostId(hostId), [hostId])
-  return target ? <OwnedStatus sessionId={sessionId} target={target} /> : null
+  return target ? (
+    <OwnedStatus sessionId={sessionId} target={target}>
+      {children}
+    </OwnedStatus>
+  ) : (
+    children(null)
+  )
+}
+
+export function SavedChatStatusDot({
+  status
+}: {
+  status: SavedChatStatus
+}): React.JSX.Element | null {
+  return status ? <AgentStateDot state={status} size="sm" unread={status === 'done'} /> : null
 }
 
 function OwnedStatus({
   sessionId,
-  target
+  target,
+  children
 }: {
   sessionId: string
   target: RuntimeClientTarget
-}): React.JSX.Element | null {
+  children: (status: SavedChatStatus) => React.ReactNode
+}): React.ReactNode {
   const feed = useMemo(() => getStructuredAgentSessionStatusFeed(target), [target])
   useEffect(() => feed.activate(), [feed])
   const subscribe = useCallback(
@@ -45,9 +66,9 @@ function OwnedStatus({
     (state) => state.acknowledgedAgentsByPaneKey[chatPaneKey(sessionId)] ?? 0
   )
   if (observation !== 'live') {
-    return null
+    return children(null)
   }
-  const status =
+  const status: SavedChatStatus =
     summary?.awaitsAnswer || summary?.status === 'attention'
       ? 'waiting'
       : summary?.status === 'working' || summary?.hostExecutionPhase === 'starting'
@@ -57,5 +78,5 @@ function OwnedStatus({
             acknowledgedAt < summary.statusStartedAt
           ? 'done'
           : null
-  return status ? <AgentStateDot state={status} size="sm" unread={status === 'done'} /> : null
+  return children(status)
 }

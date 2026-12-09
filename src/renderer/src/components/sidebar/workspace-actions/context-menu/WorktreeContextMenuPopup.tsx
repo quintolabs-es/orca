@@ -26,7 +26,11 @@ import {
   WorktreeLineageSubMenu,
   WorktreeProjectGroupSubMenu
 } from './WorktreeContextMenuSubMenus'
-import { shouldRevealWorktreeDeveloperMenu } from './worktree-context-menu-policy'
+import {
+  shouldRevealWorktreeDeveloperMenu,
+  type ContextMenuSessionRow
+} from './worktree-context-menu-policy'
+import { SessionReadMenuItem } from './SessionReadMenuItem'
 import { WorktreeHandToBotMenuItem } from '@/components/bots/hand-to-bot/WorktreeHandToBotMenuItem'
 import {
   shouldShowWorktreeContextMenuDeleteShortcut,
@@ -35,10 +39,12 @@ import {
 
 export function WorktreeContextMenuPopup({
   model,
-  openedFromAgentRow
+  openedFromAgentRow,
+  sessionRow = null
 }: {
   model: WorktreeContextMenuModel
   openedFromAgentRow: boolean
+  sessionRow?: ContextMenuSessionRow | null
 }): React.JSX.Element {
   const {
     batchDeleteWorktrees,
@@ -153,7 +159,10 @@ export function WorktreeContextMenuPopup({
               replacesSleep={lineageDescendantCount === 0}
             />
           )}
-          {!isMultiContext && (
+          {!isMultiContext && sessionRow ? (
+            <SessionReadMenuItem worktree={worktree} session={sessionRow} disabled={isDeleting} />
+          ) : null}
+          {!isMultiContext && !sessionRow && (
             <DropdownMenuItem onSelect={handleToggleRead} disabled={isDeleting}>
               {showsUnread ? <BellOff className="size-3.5" /> : <Bell className="size-3.5" />}
               {showsUnread

@@ -271,6 +271,8 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
         sendTargetStatus === 'disabled' && 'cursor-default opacity-60'
       )}
       data-workspace-agent-row=""
+      data-agent-pane-key={agent.paneKey}
+      data-agent-row-unread={isUnvisited ? 'true' : undefined}
       data-focused-agent-pane={highlighted ? 'true' : undefined}
       data-current={view?.current ? 'true' : undefined}
       aria-current={view?.current ? 'true' : undefined}

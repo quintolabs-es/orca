@@ -93,6 +93,25 @@ export function shouldUseNativeContextMenu(target: EventTarget | null): boolean 
   return closestContextMenuElement(target, `[${WORKTREE_NATIVE_CONTEXT_MENU_ATTR}]`) !== null
 }
 
+/** The session row a right-click came from: its pane key, whether it is a saved session, and its read state. */
+export type ContextMenuSessionRow = { paneKey: string; saved: boolean; unread: boolean }
+
+export function readContextMenuSessionRow(
+  scope: Element,
+  target: EventTarget | null
+): ContextMenuSessionRow | null {
+  const row = closestContextMenuElement(target, '[data-workspace-agent-row]')
+  const paneKey = row?.getAttribute('data-agent-pane-key')
+  if (!row || !paneKey || row.closest(`[${WORKTREE_CONTEXT_MENU_SCOPE_ATTR}]`) !== scope) {
+    return null
+  }
+  return {
+    paneKey,
+    saved: row.hasAttribute('data-agent-row-saved'),
+    unread: row.getAttribute('data-agent-row-unread') === 'true'
+  }
+}
+
 export function isFromWorkspaceAgentRow(scope: Element, target: EventTarget | null): boolean {
   const row = closestContextMenuElement(target, '[data-workspace-agent-row]')
   return row?.closest(`[${WORKTREE_CONTEXT_MENU_SCOPE_ATTR}]`) === scope

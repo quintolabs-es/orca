@@ -4,7 +4,9 @@ import { useAppStore } from '@/store/index'
 import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
 import { useAiVaultSessionDeleteAction } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-delete-action'
 import { useTranslate } from '@/i18n/use-translate'
-import { WorkspaceSavedChatStatus } from './WorkspaceSavedChatStatus'
+import { cn } from '@/lib/class-names'
+import { SavedChatStatusDot, WorkspaceSavedChatStatus } from './WorkspaceSavedChatStatus'
+import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 
@@ -70,36 +72,55 @@ export function WorkspaceSavedChats({
   }
   return (
     <div className="flex flex-col gap-1 pl-4" onClick={(event) => event.stopPropagation()}>
-      {saved.map((session) => (
-        <div key={session.id} className="group flex items-center rounded hover:bg-sidebar-accent">
-          {session.structuredSession ? (
-            <WorkspaceSavedChatStatus
-              sessionId={session.structuredSession.sessionId}
-              hostId={session.executionHostId}
-            />
-          ) : null}
-          <button
-            type="button"
-            className="min-w-0 flex-1 truncate px-2 py-1 text-left text-xs"
-            onClick={() => {
-              void activateAiVaultStructuredSession(session)
-            }}
+      {saved.map((session) => {
+        const sessionId = session.structuredSession?.sessionId
+        const row = (status: 'working' | 'waiting' | 'done' | null): React.JSX.Element => (
+          <div
+            className="group flex items-center rounded hover:bg-sidebar-accent"
+            // Lets the workspace menu's Mark Read/Unread act on this session.
+            data-workspace-agent-row=""
+            data-agent-row-saved=""
+            data-agent-pane-key={sessionId ? chatPaneKey(sessionId) : undefined}
+            data-agent-row-unread={status === 'done' ? 'true' : undefined}
           >
-            <span className="text-muted-foreground">{session.agent} · </span>
-            {session.title}
-          </button>
-          <button
-            type="button"
-            className="p-1 text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100"
-            aria-label={t('common.delete', 'Delete')}
-            onClick={() => {
-              void deleteSession(session)
-            }}
+            <SavedChatStatusDot status={status} />
+            <button
+              type="button"
+              className={cn(
+                'min-w-0 flex-1 truncate px-2 py-1 text-left text-xs',
+                status === 'done' && 'font-semibold text-foreground'
+              )}
+              onClick={() => {
+                void activateAiVaultStructuredSession(session)
+              }}
+            >
+              <span className="text-muted-foreground">{session.agent} · </span>
+              {session.title}
+            </button>
+            <button
+              type="button"
+              className="p-1 text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100"
+              aria-label={t('common.delete', 'Delete')}
+              onClick={() => {
+                void deleteSession(session)
+              }}
+            >
+              <Trash2 className="size-3" />
+            </button>
+          </div>
+        )
+        return sessionId ? (
+          <WorkspaceSavedChatStatus
+            key={session.id}
+            sessionId={sessionId}
+            hostId={session.executionHostId}
           >
-            <Trash2 className="size-3" />
-          </button>
-        </div>
-      ))}
+            {row}
+          </WorkspaceSavedChatStatus>
+        ) : (
+          <div key={session.id}>{row(null)}</div>
+        )
+      })}
     </div>
   )
 }
