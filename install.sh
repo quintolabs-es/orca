@@ -36,8 +36,8 @@ if [ -e "$installation" ]; then
   fi
 fi
 
-artifact_branch=build/macos-session-unread-result
-artifact_commit=f734c64ec6a4e043d5c8421da65d8f44d1bfa0f6
+artifact_branch=build/macos-icon-badge-result
+artifact_commit=a9363f6a6d5e4d83012128fc44825476b67918f2
 temporary=$(mktemp -d "/Applications/.orca-install.XXXXXXXX")
 update_complete=0
 cleanup() {
