@@ -145,6 +145,7 @@ function WorktreeCardAgentsBody({
       worktreeId,
       agentActivityDisplayMode: display.agentActivityDisplayMode,
       showAgentModels: display.showAgentModels,
+      hideAgentMessage: display.hideAgentMessage,
       expansion,
       focusedPaneKey,
       onActivate,
@@ -159,6 +160,7 @@ function WorktreeCardAgentsBody({
       worktreeId,
       display.agentActivityDisplayMode,
       display.showAgentModels,
+      display.hideAgentMessage,
       expansion,
       focusedPaneKey,
       onActivate,
@@ -335,6 +337,7 @@ const AgentBranch = React.memo(function AgentBranch({
           stateDotSize="sm"
           hideExpand
           hideLineageConnectors
+          hideMessage={context.hideAgentMessage}
         />
       )}
       {hasChildren ? (

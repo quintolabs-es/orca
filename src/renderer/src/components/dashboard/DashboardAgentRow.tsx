@@ -96,6 +96,8 @@ type Props = {
   /** Why: inline-in-card variant drops the redundant chevron and identity glyph in its tighter layout. */
   hideIdentityIcon?: boolean
   hideExpand?: boolean
+  /** Drops the last-reply preview line under the row. */
+  hideMessage?: boolean
   /** Reuse the row's hover tint to show the focused terminal pane's agent. */
   isFocusedPane?: boolean
   // Why: inline-card orchestration rows can fold their child agents.
@@ -122,6 +124,7 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   stateDotSize = 'md',
   hideIdentityIcon = false,
   hideExpand = false,
+  hideMessage = false,
   isFocusedPane = false,
   childAgentCount,
   childAgentsExpanded = false,
@@ -394,12 +397,14 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
             : null)
         }
       />
-      <DashboardAgentRowMessage
-        expanded={expanded}
-        isInterrupted={isInterrupted}
-        stoppedByUser={agentMainAgentVerdict(agent.entry) === 'cancellation'}
-        lastAssistantMessage={lastAssistantMessage}
-      />
+      {hideMessage ? null : (
+        <DashboardAgentRowMessage
+          expanded={expanded}
+          isInterrupted={isInterrupted}
+          stoppedByUser={agentMainAgentVerdict(agent.entry) === 'cancellation'}
+          lastAssistantMessage={lastAssistantMessage}
+        />
+      )}
     </div>
   )
 })
