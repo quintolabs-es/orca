@@ -5,6 +5,7 @@ import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activ
 import { useAiVaultSessionDeleteAction } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-delete-action'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
+import { subscribeWorkspaceSessionDeleted } from './workspace-session-deletion'
 import { SavedChatStatusDot, WorkspaceSavedChatStatus } from './WorkspaceSavedChatStatus'
 import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { AiVaultSession } from '../../../../../../shared/ai-vault/contracts/ai-vault-types'
@@ -29,6 +30,17 @@ export function WorkspaceSavedChats({
       setSessions((current) => current.filter((row) => row.id !== deleted.id))
     }
   })
+
+  useEffect(
+    () =>
+      subscribeWorkspaceSessionDeleted((sessionId) => {
+        generation.current += 1
+        setSessions((current) =>
+          current.filter((row) => row.structuredSession?.sessionId !== sessionId)
+        )
+      }),
+    []
+  )
 
   useEffect(() => {
     if (!path) {

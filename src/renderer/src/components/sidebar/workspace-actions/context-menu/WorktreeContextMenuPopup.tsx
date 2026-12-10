@@ -31,6 +31,7 @@ import {
   type ContextMenuSessionRow
 } from './worktree-context-menu-policy'
 import { SessionReadMenuItem } from './SessionReadMenuItem'
+import { SessionDeleteMenuItem } from './SessionDeleteMenuItem'
 import { WorktreeHandToBotMenuItem } from '@/components/bots/hand-to-bot/WorktreeHandToBotMenuItem'
 import {
   shouldShowWorktreeContextMenuDeleteShortcut,
@@ -160,7 +161,14 @@ export function WorktreeContextMenuPopup({
             />
           )}
           {!isMultiContext && sessionRow ? (
-            <SessionReadMenuItem worktree={worktree} session={sessionRow} disabled={isDeleting} />
+            <>
+              <SessionReadMenuItem worktree={worktree} session={sessionRow} disabled={isDeleting} />
+              <SessionDeleteMenuItem
+                worktree={worktree}
+                session={sessionRow}
+                disabled={isDeleting}
+              />
+            </>
           ) : null}
           {!isMultiContext && !sessionRow && (
             <DropdownMenuItem onSelect={handleToggleRead} disabled={isDeleting}>
@@ -229,7 +237,10 @@ export function WorktreeContextMenuPopup({
               </DropdownMenuItem>
             </>
           ) : null}
-          {shouldRevealWorktreeDeveloperMenu({ developerMenuRevealed, isMultiContext }) ? (
+          {shouldRevealWorktreeDeveloperMenu({
+            developerMenuRevealed,
+            isMultiContext
+          }) ? (
             <>
               <DropdownMenuSeparator />
               <WorktreeDeveloperMenu worktreeId={worktree.id} disabled={isDeleting} />
