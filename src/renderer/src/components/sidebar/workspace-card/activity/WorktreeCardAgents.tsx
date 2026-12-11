@@ -2,7 +2,7 @@ import type { BranchContext } from './worktree-agent-branch-context'
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { useAppStore } from '@/store/index'
 import { agentAttentionTurnAt } from '@/attention/agent-attention-acknowledgement'
-import DashboardAgentRow from '@/components/dashboard/DashboardAgentRow'
+import { WorktreeCardChatAgentRow } from './worktree-card-chat-agent-row'
 import { useNow } from '@/lib/window-activity/use-now'
 import { useAgentPresentation, useWorktreeAgentRow } from './useWorktreeAgentRows'
 import { useHostRootKeys } from './use-worktree-agent-host-roots'
@@ -16,6 +16,7 @@ import { CompactAgentRow } from './worktree-card-compact-agent-row'
 import { revealCompactAgentCard } from '../../worktree-list/navigation/worktree-sidebar-reveal'
 import { useWorktreeAgentExpansionState } from './worktree-card-agents-expansion-state'
 import { useTranslate } from '@/i18n/use-translate'
+import { useDeleteWorkspaceChatRow } from './workspace-session-deletion'
 import { useWorktreeAgentActivation } from './use-worktree-agent-activation'
 import {
   useIsWorktreePickingSendTarget,
@@ -129,7 +130,8 @@ function WorktreeCardAgentsBody({
   const t = useTranslate()
   const focusedPaneKey = useFocusedAgentPaneKey(worktreeId)
   const onActivate = useWorktreeAgentActivation(worktreeId, executionHostId)
-  const { dropAgentStatus: onDismiss, sendPromptToSidebarAgentTarget: send } = getAppStoreState()
+  const { sendPromptToSidebarAgentTarget: send } = getAppStoreState()
+  const onDeleteChat = useDeleteWorkspaceChatRow(worktreeId, executionHostId)
   const targets = useWorktreeAgentSendTargets(worktreeId)
   const onSend = useCallback(
     (key: string) => {
@@ -149,7 +151,7 @@ function WorktreeCardAgentsBody({
       expansion,
       focusedPaneKey,
       onActivate,
-      onDismiss,
+      onDeleteChat,
       targets,
       onSend,
       toggleLineage,
@@ -164,7 +166,7 @@ function WorktreeCardAgentsBody({
       expansion,
       focusedPaneKey,
       onActivate,
-      onDismiss,
+      onDeleteChat,
       targets,
       onSend,
       toggleLineage,
@@ -331,14 +333,7 @@ const AgentBranch = React.memo(function AgentBranch({
           cacheTimerActive={timerActive}
         />
       ) : (
-        <DashboardAgentRow
-          {...common}
-          onDismiss={context.onDismiss}
-          stateDotSize="sm"
-          hideExpand
-          hideLineageConnectors
-          hideMessage={context.hideAgentMessage}
-        />
+        <WorktreeCardChatAgentRow {...common} context={context} />
       )}
       {hasChildren ? (
         compact ? (

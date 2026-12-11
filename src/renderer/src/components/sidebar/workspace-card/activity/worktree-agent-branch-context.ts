@@ -12,7 +12,8 @@ export type BranchContext = {
   expansion: ReturnType<typeof useWorktreeAgentExpansionState>
   focusedPaneKey: string | null
   onActivate: (tabId: string, paneKey: string) => void
-  onDismiss: (paneKey: string) => void
+  /** Deletes the chat a row shows; rows that are not chats offer no delete. */
+  onDeleteChat: (paneKey: string) => void
   targets: Map<string, SendTarget> | null
   onSend: (paneKey: string) => void
   toggleLineage: (paneKey: string) => void

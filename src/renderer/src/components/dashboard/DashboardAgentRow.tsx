@@ -85,6 +85,10 @@ type Props = {
   showModel?: boolean
   agent: DashboardAgentRowData
   onDismiss: (paneKey: string) => void
+  /** Hides the dismiss control; subagent rows always hide it. */
+  hideDismiss?: boolean
+  /** Tooltip and accessible name for the dismiss control when the caller repurposes it. */
+  dismissLabel?: string
   /** Navigate to this agent's tab; paneKey lets the caller mark-visit the exact clicked row. */
   onActivate: (tabId: string, paneKey: string) => void
   /** Why: injected from a parent so one shared tick re-renders every row's "Xm ago" (see hooks/use-now.ts), not a per-row interval. */
@@ -118,6 +122,8 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   agent,
   showModel = true,
   onDismiss,
+  hideDismiss = false,
+  dismissLabel,
   onActivate,
   now,
   isUnvisited = false,
@@ -374,7 +380,8 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
           onToggleChildAgents={onToggleChildAgents}
           expanded={expanded}
           hideExpand={hideExpand}
-          hideDismiss={agent.rowSource === 'subagent'}
+          hideDismiss={hideDismiss || agent.rowSource === 'subagent'}
+          dismissLabel={dismissLabel}
           sendTargetStatus={sendTargetStatus}
           onDismiss={onDismiss}
           onToggleExpanded={handleToggleExpanded}

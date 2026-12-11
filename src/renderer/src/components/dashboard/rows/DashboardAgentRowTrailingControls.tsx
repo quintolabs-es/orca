@@ -14,6 +14,8 @@ type DashboardAgentRowTrailingControlsProps = {
   hideExpand: boolean
   /** Subagents have no dismissible store entry; hide the otherwise inert control. */
   hideDismiss?: boolean
+  /** Replaces the dismiss control's tooltip and accessible name when a caller gives it another action. */
+  dismissLabel?: string
   sendTargetStatus?: 'eligible' | 'disabled' | 'sending'
   onDismiss: (paneKey: string) => void
   onToggleExpanded: () => void
@@ -29,6 +31,7 @@ export function DashboardAgentRowTrailingControls({
   expanded,
   hideExpand,
   hideDismiss = false,
+  dismissLabel,
   sendTargetStatus,
   onDismiss,
   onToggleExpanded,
@@ -44,6 +47,10 @@ export function DashboardAgentRowTrailingControls({
       event.stopPropagation()
     }
   }, [])
+  const dismissAriaLabel =
+    dismissLabel ?? t('auto.components.dashboard.DashboardAgentRow.b06e13fcf7', 'Dismiss agent')
+  const dismissTitle =
+    dismissLabel ?? t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')
   const handleDismiss = useCallback(
     (event: React.MouseEvent) => {
       event.stopPropagation()
@@ -133,11 +140,8 @@ export function DashboardAgentRowTrailingControls({
               'can-hover:opacity-0 transition-opacity duration-150',
               'group-hover/agent-row:opacity-100 focus-visible:opacity-100'
             )}
-            aria-label={t(
-              'auto.components.dashboard.DashboardAgentRow.b06e13fcf7',
-              'Dismiss agent'
-            )}
-            title={t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')}
+            aria-label={dismissAriaLabel}
+            title={dismissTitle}
           >
             <X className="size-3.5" />
           </button>
@@ -154,8 +158,8 @@ export function DashboardAgentRowTrailingControls({
             'can-hover:opacity-0 transition-opacity duration-150',
             'group-hover/agent-row:opacity-100 focus-visible:opacity-100'
           )}
-          aria-label={t('auto.components.dashboard.DashboardAgentRow.b06e13fcf7', 'Dismiss agent')}
-          title={t('auto.components.dashboard.DashboardAgentRow.5ae84475cc', 'Dismiss')}
+          aria-label={dismissAriaLabel}
+          title={dismissTitle}
         >
           <X className="size-3.5" />
         </button>

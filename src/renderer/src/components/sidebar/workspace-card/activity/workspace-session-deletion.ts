@@ -1,7 +1,11 @@
 import { useCallback } from 'react'
 import { useAppStore } from '@/store'
 import { useDeleteOrcaChat } from '@/lib/agent-session/chat-deletion/orca-chat-delete'
-import { chatPaneKey } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
+import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
+import {
+  chatPaneKey,
+  chatPaneKeySessionId
+} from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { ExecutionHostId } from '../../../../../../shared/execution-host/execution-host'
 
 type DeletedListener = (sessionId: string) => void
@@ -52,5 +56,28 @@ export function useDeleteWorkspaceSession(): (
       return true
     },
     [deleteChat]
+  )
+}
+
+/** Deletes the chat a sidebar row addresses; a row that is not a chat has nothing to delete. */
+export function useDeleteWorkspaceChatRow(
+  worktreeId: string,
+  executionHostId?: ExecutionHostId
+): (paneKey: string) => void {
+  const deleteSession = useDeleteWorkspaceSession()
+  return useCallback(
+    (paneKey) => {
+      const sessionId = chatPaneKeySessionId(paneKey)
+      if (!sessionId) {
+        return
+      }
+      const worktree = findWorktreeById(useAppStore.getState(), worktreeId, executionHostId)
+      void deleteSession({
+        worktreeId,
+        sessionId,
+        fallbackHostId: executionHostId ?? worktree?.hostId ?? 'local'
+      })
+    },
+    [deleteSession, worktreeId, executionHostId]
   )
 }
