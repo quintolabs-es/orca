@@ -331,6 +331,7 @@ const AgentBranch = React.memo(function AgentBranch({
               : undefined
           }
           cacheTimerActive={timerActive}
+          renameWorktreeId={context.worktreeId}
         />
       ) : (
         <WorktreeCardChatAgentRow {...common} context={context} />

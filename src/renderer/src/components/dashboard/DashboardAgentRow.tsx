@@ -51,6 +51,8 @@ import {
 import { translate } from '@/i18n/i18n'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import { useUiLanguageRevision } from '@/i18n/use-ui-language-revision'
+import { useWorkspaceSessionRename } from '@/components/sidebar/workspace-card/activity/use-workspace-session-rename'
+import { WorkspaceSessionRenameInput } from '@/components/sidebar/workspace-card/activity/WorkspaceSessionRenameInput'
 
 function formatTimeAgo(ts: number, now: number, t: Translate = translate): string {
   const delta = now - ts
@@ -116,6 +118,8 @@ type Props = {
   sendTargetStatus?: 'eligible' | 'disabled' | 'sending'
   sendTargetDisabledReason?: string
   onSendTargetClick?: (paneKey: string) => void
+  /** The sidebar workspace drawing this row; lets Rename chat edit the name in place. */
+  renameWorktreeId?: string
 }
 
 const DashboardAgentRow = React.memo(function DashboardAgentRow({
@@ -139,7 +143,8 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
   hideLineageConnectors = false,
   sendTargetStatus,
   sendTargetDisabledReason,
-  onSendTargetClick
+  onSendTargetClick,
+  renameWorktreeId
 }: Props) {
   const t = useTranslate()
   useUiLanguageRevision()
@@ -173,6 +178,11 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
     agentStateLabel(
       agent.childRow?.displayState ?? asDotState(agent.state, agent.entry.workingMode)
     )
+  const rename = useWorkspaceSessionRename({
+    worktreeId: renameWorktreeId,
+    paneKey: agent.paneKey,
+    currentName: displayLabel
+  })
   const model = agent.entry.model?.trim() ?? ''
   const isMonitoring = agent.state === 'working' && agent.entry.workingMode === 'monitoring'
   const isWorking = agent.state === 'working' && !isMonitoring
@@ -349,7 +359,9 @@ const DashboardAgentRow = React.memo(function DashboardAgentRow({
             <AgentTypeIcon agentType={agent.agentType} size={14} />
           </span>
         )}
-        {showModel && model ? (
+        {rename.isEditing ? (
+          <WorkspaceSessionRenameInput rename={rename} name={displayLabel} />
+        ) : showModel && model ? (
           // Why: title and chip split only what the fixed controls leave, so neither can push out the Send button.
           <span className="flex min-w-0 flex-1 items-center gap-1.5">
             {label}

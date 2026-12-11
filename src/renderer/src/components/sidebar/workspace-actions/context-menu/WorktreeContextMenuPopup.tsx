@@ -32,6 +32,8 @@ import {
 } from './worktree-context-menu-policy'
 import { SessionReadMenuItem } from './SessionReadMenuItem'
 import { SessionDeleteMenuItem } from './SessionDeleteMenuItem'
+import { SessionRenameMenuItem } from './SessionRenameMenuItem'
+import { keepWorkspaceSessionRenameFocus } from '../../workspace-card/activity/workspace-session-rename'
 import { WorktreeHandToBotMenuItem } from '@/components/bots/hand-to-bot/WorktreeHandToBotMenuItem'
 import {
   shouldShowWorktreeContextMenuDeleteShortcut,
@@ -131,7 +133,11 @@ export function WorktreeContextMenuPopup({
           }}
           onMouseUpCapture={suppressOpeningPointerEvent}
           onClickCapture={suppressOpeningPointerEvent}
-          onCloseAutoFocus={handleCloseAutoFocus}
+          onCloseAutoFocus={(event) => {
+            if (!keepWorkspaceSessionRenameFocus(event)) {
+              handleCloseAutoFocus(event)
+            }
+          }}
         >
           {/* Why: the highlighted card already names a single worktree. */}
           {isMultiContext && (
@@ -163,6 +169,11 @@ export function WorktreeContextMenuPopup({
           {!isMultiContext && sessionRow ? (
             <>
               <SessionReadMenuItem worktree={worktree} session={sessionRow} disabled={isDeleting} />
+              <SessionRenameMenuItem
+                worktree={worktree}
+                session={sessionRow}
+                disabled={isDeleting}
+              />
               <SessionDeleteMenuItem
                 worktree={worktree}
                 session={sessionRow}

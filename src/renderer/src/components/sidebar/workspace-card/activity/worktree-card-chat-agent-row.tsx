@@ -21,6 +21,7 @@ export function WorktreeCardChatAgentRow({ context, ...row }: Props): React.JSX.
       hideExpand
       hideLineageConnectors
       hideMessage={context.hideAgentMessage}
+      renameWorktreeId={context.worktreeId}
     />
   )
 }

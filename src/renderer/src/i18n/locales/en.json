@@ -26835,6 +26835,10 @@
         "provisionFailed": "The VM was not created, or creation was interrupted. Open Settings to destroy or remove it."
       },
       "suspendFailed": "Failed to suspend VM workspace"
+    },
+    "sessionRename": {
+      "menuItem": "Rename chat",
+      "inputLabel": "Rename chat {{name}}"
     }
   },
   "tabHoverCard": {

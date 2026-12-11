@@ -29,6 +29,8 @@ import { getCompactAgentLineOrder } from './worktree-card-compact-agent-line-ord
 import type { ProgramStatusPresentation } from '../../../../../../shared/program-status/presentation'
 import { resolveRowProgramStatus } from '@/lib/program-status/agent-row-presentation'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
+import { useWorkspaceSessionRename } from './use-workspace-session-rename'
+import { WorkspaceSessionRenameInput } from './WorkspaceSessionRenameInput'
 
 function getCompactAgentPrimary(
   agent: DashboardAgentRowData,
@@ -114,6 +116,8 @@ type CompactAgentRowProps = {
   hideIdentityIcon?: boolean
   cacheTimerActive?: boolean
   isUnvisited?: boolean
+  /** The sidebar workspace drawing this row; lets Rename chat edit the name in place. */
+  renameWorktreeId?: string
 }
 
 export const CompactAgentRow = React.memo(function CompactAgentRow({
@@ -132,7 +136,8 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   isFocusedPane = false,
   hideIdentityIcon = false,
   cacheTimerActive = true,
-  isUnvisited = false
+  isUnvisited = false,
+  renameWorktreeId
 }: CompactAgentRowProps) {
   const t = useTranslate()
   const view = useClaudeAgentRowView(agent)
@@ -147,6 +152,11 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
   const dotState = dotStateOverride ?? getAgentDotState(agent)
   const { name: conversationName, forked } = useAgentRowConversationNaming(agent)
   const primary = getCompactAgentPrimary(agent, conversationName)
+  const rename = useWorkspaceSessionRename({
+    worktreeId: renameWorktreeId,
+    paneKey: agent.paneKey,
+    currentName: primary
+  })
   const forkNamed = forked && conversationName !== null
   const isLineageChild = agent.lineage?.depth === 1
   // Hold assistant text per positive turn clock; derive during render so a discarded render cannot cache a message
@@ -266,7 +276,9 @@ export const CompactAgentRow = React.memo(function CompactAgentRow({
               <AgentTypeIcon agentType={agent.agentType} size={13} />
             </span>
           )}
-          {modelChip ? (
+          {rename.isEditing ? (
+            <WorkspaceSessionRenameInput rename={rename} name={primary} />
+          ) : modelChip ? (
             <span className="flex min-w-0 flex-1 items-center gap-1">
               {line}
               {modelChip}
