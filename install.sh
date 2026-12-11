@@ -36,8 +36,8 @@ if [ -e "$installation" ]; then
   fi
 fi
 
-artifact_branch=build/macos-session-delete-result
-artifact_commit=9c1d57a1d3b4e1a1ac2fc02354d235f47afef037
+artifact_branch=build/macos-session-x-delete-result
+artifact_commit=df82a1df5205228c3e81de267d0f322c2cc7ff90
 temporary=$(mktemp -d "/Applications/.orca-install.XXXXXXXX")
 update_complete=0
 cleanup() {
