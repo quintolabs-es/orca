@@ -4,16 +4,16 @@ This fork of Orca organizes work around local folders. Each workspace is tied to
 
 ## Installation
 
+Run from any folder:
+
 ```sh
-git clone git@github.com-ql:quintolabs-es/orca.git
-cd orca
-./install.sh
+tmp=$(mktemp -d) && git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com-ql:quintolabs-es/orca.git "$tmp" && git -C "$tmp" show HEAD:install.sh | sh; rm -rf "$tmp"
 ```
 
 To update, quit the app and run:
 
 ```sh
-./install.sh --update
+tmp=$(mktemp -d) && git clone -q --depth 1 --filter=blob:none --no-checkout git@github.com-ql:quintolabs-es/orca.git "$tmp" && git -C "$tmp" show HEAD:install.sh | sh -s -- --update; rm -rf "$tmp"
 ```
 
 The original Orca README is available in [README.ORCA.md](README.ORCA.md).
