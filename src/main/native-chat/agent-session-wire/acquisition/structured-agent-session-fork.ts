@@ -5,6 +5,7 @@ import {
 import { agentSessionJournalProviderHandle } from '../../../../shared/agent-session/lifecycle/provider-handles/agent-session-provider-handle-encoding'
 import { defaultAgentChatLabel } from '../../../../shared/agent-session/conversation-naming/agent-session-chat-label'
 import { normalizeAgentSessionConversationName } from '../../../../shared/agent-session/conversation-naming/agent-session-conversation-name'
+import { agentSessionForkTitle } from '../../../../shared/agent-session/conversation-naming/agent-session-fork-name'
 import { agentSessionRecordShownName } from '../../../runtime/agent-session/records/agent-session-record-shown-name'
 import { AgentConversationCopyError } from '../../conversation-adoption/agent-conversation-copy-error'
 import { AgentCliInstallationError } from '../../agent-launch/agent-cli-installation-error'
@@ -31,9 +32,10 @@ export async function prepareStructuredAgentSessionFork(
     fail,
     throughItemId
   } = await admitStructuredAgentSessionFork(input)
-  // The fork mark comes from the record's forkedFrom, so the name stays the source's own.
-  const title = normalizeAgentSessionConversationName(
-    agentSessionRecordShownName(host.deps.store, record) || defaultAgentChatLabel(input.agent)
+  const title = agentSessionForkTitle(
+    normalizeAgentSessionConversationName(
+      agentSessionRecordShownName(host.deps.store, record) || defaultAgentChatLabel(input.agent)
+    )!
   )!
   const copy = await host.deps.adapter.copyConversation!({
     record,

@@ -39,6 +39,15 @@ function legacyForkTitle(sourceSavedName: string): string | null {
   )
 }
 
+const FORK_TITLE_PREFIX = 'Fork - '
+
+/** A new fork's saved name: its source's name behind "Fork - ", the source cut to fit the cap. */
+export function agentSessionForkTitle(sourceName: string): string | null {
+  return normalizeAgentSessionConversationName(
+    `${FORK_TITLE_PREFIX}${sliceAtCodeUnitLimit(sourceName, AGENT_SESSION_CONVERSATION_NAME_MAX_LENGTH - FORK_TITLE_PREFIX.length)}`
+  )
+}
+
 /**
  * A chat's shown name. The fork mark comes from `forkedFrom`, so an older fork drops the " fork"
  * its build appended, but only while its name is exactly that build's title for the source's saved

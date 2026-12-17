@@ -147,7 +147,7 @@ export class JournalForkStages {
         stage.lastItemId === null
           ? { kind: 'start' as const }
           : { kind: 'item' as const, itemId: stage.lastItemId },
-      // New forks keep their source's name; the mark comes from this link, never a suffix.
+      // New forks are saved as "Fork - <source>"; that name is shown as saved, never trimmed.
       plainName: true as const
     }
     let receipt = false

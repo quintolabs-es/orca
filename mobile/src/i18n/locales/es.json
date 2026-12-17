@@ -913,10 +913,7 @@
     "fork": {
       "busy": "Se está abriendo otro chat o terminal. Espera y vuelve a crear una rama del chat de {{agent}}.",
       "unconfirmed": "{{agent}} no pudo confirmar la creación de la rama. Es posible que se haya abierto; revisa el historial de sesiones antes de volver a intentarlo.",
-      "failed": "{{agent}} no pudo crear una rama de este chat. {{detail}}",
-      "mark": "Rama ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Rama: {{name}}"
+      "failed": "{{agent}} no pudo crear una rama de este chat. {{detail}}"
     },
     "selectionQuote": {
       "action": "Citar",

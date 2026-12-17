@@ -981,10 +981,7 @@
     "fork": {
       "busy": "另一个聊天或终端正在打开。请稍候，再次为 {{agent}} 聊天创建分支",
       "unconfirmed": "{{agent}} 无法确认是否已创建分支。它可能已经打开；请先检查会话历史，再重试",
-      "failed": "{{agent}} 无法从此聊天创建分支。{{detail}}",
-      "mark": "分支 ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "分支：{{name}}"
+      "failed": "{{agent}} 无法从此聊天创建分支。{{detail}}"
     },
     "selectionQuote": {
       "action": "引用",

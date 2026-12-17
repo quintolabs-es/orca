@@ -939,10 +939,7 @@
     "fork": {
       "busy": "Une autre conversation ou un terminal s’ouvre. Patientez, puis créez à nouveau une branche de la conversation {{agent}}.",
       "unconfirmed": "{{agent}} n’a pas pu confirmer la création de la branche. Elle s’est peut-être ouverte malgré tout ; consultez l’historique des sessions avant de réessayer.",
-      "failed": "{{agent}} n’a pas pu créer de branche de cette conversation. {{detail}}",
-      "mark": "Branche ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Branche : {{name}}"
+      "failed": "{{agent}} n’a pas pu créer de branche de cette conversation. {{detail}}"
     },
     "selectionQuote": {
       "action": "Citer",

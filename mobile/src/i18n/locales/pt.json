@@ -969,10 +969,7 @@
     "fork": {
       "busy": "Outro chat ou terminal está abrindo. Aguarde e tente ramificar o chat do {{agent}} novamente.",
       "unconfirmed": "{{agent}} não conseguiu confirmar a ramificação. Ela pode ter sido aberta; confira o histórico de sessões antes de tentar novamente.",
-      "failed": "{{agent}} não conseguiu ramificar este chat. {{detail}}",
-      "mark": "Fork ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Fork: {{name}}"
+      "failed": "{{agent}} não conseguiu ramificar este chat. {{detail}}"
     },
     "selectionQuote": {
       "action": "Citar",

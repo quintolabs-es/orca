@@ -883,10 +883,7 @@
     "fork": {
       "busy": "Başka bir sohbet veya terminal açılıyor. Bekleyin, ardından {{agent}} sohbetini yeniden çatallayın.",
       "unconfirmed": "{{agent}} çatallamayı doğrulayamadı. Yine de açılmış olabilir; yeniden çatallamadan önce Oturum Geçmişini kontrol edin.",
-      "failed": "{{agent}} bu sohbeti çatallayamadı. {{detail}}",
-      "mark": "Çatal ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Çatal: {{name}}"
+      "failed": "{{agent}} bu sohbeti çatallayamadı. {{detail}}"
     },
     "selectionQuote": {
       "action": "Alıntıla",

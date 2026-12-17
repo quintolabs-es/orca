@@ -6,32 +6,10 @@ import {
   agentSessionShownName
 } from '../../../../src/shared/agent-session/conversation-naming/agent-session-fork-name'
 import type { AgentType } from '../../../../src/shared/agent-status/contracts/agent-status-types'
-import {
-  FORK_MARKED_NAME_SLOTS,
-  forkMarkedNameParts,
-  type ForkMarkedNamePart
-} from '../../../../src/shared/agent-session/conversation-naming/agent-session-fork-name-order'
 
-/** A forked chat's title in the locale's order: the "Fork ·" mark and the name as separate parts. */
-export function mobileForkMarkedNameParts(t: Translate): ForkMarkedNamePart[] {
-  return forkMarkedNameParts(
-    t('chat.fork.markedName', '{{mark}} {{name}}', {
-      ...FORK_MARKED_NAME_SLOTS,
-      interpolation: { escapeValue: false }
-    })
-  )
-}
-
-export function mobileForkMark(t: Translate): string {
-  return t('chat.fork.mark', 'Fork ·')
-}
-
-/** What a screen reader hears for a forked chat's title. */
-export function mobileForkAccessibleName(name: string, t: Translate): string {
-  return t('chat.fork.accessibleName', 'Fork: {{name}}', {
-    name,
-    interpolation: { escapeValue: false }
-  })
+/** What a screen reader hears for a forked chat's title: its name, which already says "Fork - ". */
+export function mobileForkAccessibleName(name: string, _t: Translate): string {
+  return name
 }
 
 /** A chat's shown name from its host's naming map: an older fork's appended " fork" is dropped

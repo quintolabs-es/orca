@@ -23692,9 +23692,6 @@
         "commandWorking": "Não é possível criar uma ramificação enquanto {{agent}} responde. Execute /fork novamente quando terminar.",
         "commandNothing": "Ainda não há uma resposta para ramificar.",
         "commandTakesNoText": "Envie /fork sozinho e depois escreva no novo chat.",
-        "mark": "Fork ·",
-        "markedName": "{{mark}} {{name}}",
-        "accessibleName": "Fork: {{name}}",
         "sourceTooltip": "Ramificação de {{name}}",
         "unknownSourceTooltip": "Ramificação de outro chat"
       },

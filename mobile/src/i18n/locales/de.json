@@ -928,10 +928,7 @@
     "fork": {
       "busy": "Ein anderer Chat oder ein Terminal wird geöffnet. Warte und zweige dann den {{agent}}-Chat erneut ab.",
       "unconfirmed": "{{agent}} konnte das Abzweigen nicht bestätigen. Der Chat wurde möglicherweise dennoch geöffnet; prüfe den Sitzungsverlauf, bevor du erneut abzweigst.",
-      "failed": "{{agent}} konnte diesen Chat nicht abzweigen. {{detail}}",
-      "mark": "Zweig ·",
-      "markedName": "{{mark}} {{name}}",
-      "accessibleName": "Zweig: {{name}}"
+      "failed": "{{agent}} konnte diesen Chat nicht abzweigen. {{detail}}"
     },
     "selectionQuote": {
       "action": "Zitieren",
