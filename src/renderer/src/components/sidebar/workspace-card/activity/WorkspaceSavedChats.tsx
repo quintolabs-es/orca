@@ -1,12 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
-import { Trash2 } from 'lucide-react'
+import { Bell, Trash2 } from 'lucide-react'
 import { useAppStore } from '@/store/index'
+import { findWorktreeById } from '@/store/github/refresh/worktree-refresh'
 import { activateAiVaultStructuredSession } from '@/lib/agent-session/open/activate-ai-vault-structured-session'
 import { useAiVaultSessionDeleteAction } from '@/components/right-sidebar/ai-vault/session-actions/ai-vault-session-delete-action'
 import { useTranslate } from '@/i18n/use-translate'
 import { cn } from '@/lib/class-names'
 import { subscribeWorkspaceSessionDeleted } from './workspace-session-deletion'
 import { subscribeWorkspaceSessionRenamed } from './workspace-session-rename'
+import { markSessionUnread } from './session-mark-unread'
 import { useWorkspaceSessionRename } from './use-workspace-session-rename'
 import { WorkspaceSessionRenameInput } from './WorkspaceSessionRenameInput'
 import { SavedChatStatusDot, WorkspaceSavedChatStatus } from './WorkspaceSavedChatStatus'
@@ -113,6 +115,17 @@ export function WorkspaceSavedChats({
             onDelete={() => {
               void deleteSession(session)
             }}
+            markUnreadLabel={t(
+              'auto.components.sidebar.WorktreeContextMenu.f50603c6b2',
+              'Mark Unread'
+            )}
+            onMarkUnread={(paneKey) => {
+              const worktree = findWorktreeById(useAppStore.getState(), worktreeId, executionHostId)
+              markSessionUnread(paneKey, {
+                worktreeId,
+                hostId: worktree?.hostId ?? executionHostId ?? 'local'
+              })
+            }}
           />
         )
         return sessionId ? (
@@ -137,7 +150,9 @@ function SavedChatRow({
   worktreeId,
   fallbackHostId,
   deleteLabel,
-  onDelete
+  onDelete,
+  markUnreadLabel,
+  onMarkUnread
 }: {
   session: AiVaultSession
   status: 'working' | 'waiting' | 'done' | null
@@ -145,6 +160,8 @@ function SavedChatRow({
   fallbackHostId?: ExecutionHostId
   deleteLabel: string
   onDelete: () => void
+  markUnreadLabel: string
+  onMarkUnread: (paneKey: string) => void
 }): React.JSX.Element {
   const sessionId = session.structuredSession?.sessionId
   const paneKey = sessionId ? chatPaneKey(sessionId) : undefined
@@ -181,6 +198,17 @@ function SavedChatRow({
           {session.title}
         </button>
       )}
+      {paneKey && status !== 'done' ? (
+        <button
+          type="button"
+          className="p-1 text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100"
+          aria-label={markUnreadLabel}
+          title={markUnreadLabel}
+          onClick={() => onMarkUnread(paneKey)}
+        >
+          <Bell className="size-3" />
+        </button>
+      ) : null}
       <button
         type="button"
         className="p-1 text-muted-foreground opacity-0 group-hover:opacity-100 focus:opacity-100"

@@ -3,6 +3,7 @@ import DashboardAgentRow from '@/components/dashboard/DashboardAgentRow'
 import { useTranslate } from '@/i18n/use-translate'
 import { chatPaneKeySessionId } from '../../../../../../shared/agent-session/view/structured-agent-session-projection'
 import type { BranchContext } from './worktree-agent-branch-context'
+import { markSessionUnread } from './session-mark-unread'
 
 type Props = Omit<React.ComponentProps<typeof DashboardAgentRow>, 'onDismiss'> & {
   context: BranchContext
@@ -17,6 +18,7 @@ export function WorktreeCardChatAgentRow({ context, ...row }: Props): React.JSX.
       onDismiss={context.onDeleteChat}
       hideDismiss={chatPaneKeySessionId(row.agent.paneKey) === null}
       dismissLabel={t('bots.chats.delete', 'Delete chat')}
+      onMarkUnread={markSessionUnread}
       stateDotSize="sm"
       hideExpand
       hideLineageConnectors

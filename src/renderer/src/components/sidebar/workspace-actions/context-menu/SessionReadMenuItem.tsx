@@ -4,6 +4,7 @@ import { useTranslate } from '@/i18n/use-translate'
 import { useAppStore } from '@/store'
 import type { Worktree } from '../../../../../../shared/worktree/types'
 import type { ContextMenuSessionRow } from './worktree-context-menu-policy'
+import { markSessionUnread } from '../../workspace-card/activity/session-mark-unread'
 
 /** Marks the right-clicked session read or unread instead of the whole workspace. */
 export function SessionReadMenuItem({
@@ -17,16 +18,19 @@ export function SessionReadMenuItem({
 }): React.JSX.Element {
   const t = useTranslate()
   const onSelect = (): void => {
-    const state = useAppStore.getState()
-    if (session.unread) {
-      state.acknowledgeAgents([session.paneKey], undefined, 'explicit')
-    } else {
-      // Clearing the read mark brings back the session's done-unread state.
-      state.unacknowledgeAgents([session.paneKey])
+    const hostId = worktree.hostId ?? 'local'
+    if (!session.unread) {
+      markSessionUnread(
+        session.paneKey,
+        session.saved ? { worktreeId: worktree.id, hostId } : undefined
+      )
+      return
     }
+    const state = useAppStore.getState()
+    state.acknowledgeAgents([session.paneKey], undefined, 'explicit')
     // Why: a live session's unread already bolds the workspace; a saved one is not in that roll-up.
     if (session.saved) {
-      state.setWorkspaceUnreadByUser(worktree.id, !session.unread, worktree.hostId ?? 'local')
+      state.setWorkspaceUnreadByUser(worktree.id, false, hostId)
     }
   }
   return (
